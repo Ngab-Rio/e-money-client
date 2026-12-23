@@ -7,6 +7,7 @@ import com.emoney.app.data.local.dao.WalletDao
 import com.emoney.app.data.local.dao.CategoryDao
 import com.emoney.app.data.local.dao.TransactionDao
 import com.emoney.app.data.local.dao.BudgetDao
+import com.emoney.app.data.local.dao.SyncOutboxDao
 import com.emoney.app.data.repository.WalletRepositoryImpl
 import com.emoney.app.domain.repository.WalletRepository
 import com.emoney.app.domain.repository.CategoryRepository
@@ -32,7 +33,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MoneyDatabase =
         Room.databaseBuilder(context, MoneyDatabase::class.java, "money.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             .build()
 
     @Provides
@@ -46,6 +47,9 @@ object DatabaseModule {
 
     @Provides
     fun provideBudgetDao(database: MoneyDatabase): BudgetDao = database.budgetDao()
+
+    @Provides
+    fun provideSyncOutboxDao(database: MoneyDatabase): SyncOutboxDao = database.syncOutboxDao()
 
     private val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -74,6 +78,12 @@ object DatabaseModule {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("CREATE TABLE budgets (id TEXT NOT NULL PRIMARY KEY, category_id TEXT, period_month TEXT NOT NULL, amount INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)")
             db.execSQL("CREATE INDEX budgets_period_idx ON budgets(period_month)")
+        }
+    }
+
+    private val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS sync_outbox (id TEXT NOT NULL PRIMARY KEY, table_name TEXT NOT NULL, operation TEXT NOT NULL, record_id TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL, attempt_count INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)")
         }
     }
 }

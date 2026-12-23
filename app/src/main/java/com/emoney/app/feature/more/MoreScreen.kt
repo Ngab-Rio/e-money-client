@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +34,7 @@ fun MoreScreen(
     onOpenReports: () -> Unit,
     onSignOut: () -> Unit,
     onOpenSecurity: () -> Unit,
+    onOpenSync: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -99,6 +101,15 @@ fun MoreScreen(
         )
         HorizontalDivider()
 
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.more_sync)) },
+            supportingContent = { Text(stringResource(R.string.more_sync_description)) },
+            leadingContent = { Icon(Icons.Outlined.CloudSync, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onOpenSync),
+        )
+        HorizontalDivider()
+
         Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.more_empty_body),
@@ -111,5 +122,5 @@ fun MoreScreen(
 @Preview(showBackground = true)
 @Composable
 private fun MoreScreenPreview() {
-    EMoneyTheme { MoreScreen(onOpenWallets = {}, onOpenCategories = {}, onOpenReports = {}, onSignOut = {}, onOpenSecurity = {}) }
+    EMoneyTheme { MoreScreen(onOpenWallets = {}, onOpenCategories = {}, onOpenReports = {}, onSignOut = {}, onOpenSecurity = {}, onOpenSync = {}) }
 }

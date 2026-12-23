@@ -7,6 +7,8 @@ interface AuthRepository {
     suspend fun signUp(email: String, password: String): Result<AuthSession?>
     suspend fun requestPasswordReset(email: String): Result<Unit>
     suspend fun updatePassword(accessToken: String, password: String): Result<AuthSession>
+    suspend fun refreshSession(): Result<AuthSession>
+    fun saveSession(session: AuthSession)
     fun currentSession(): AuthSession?
     fun signOut()
 }

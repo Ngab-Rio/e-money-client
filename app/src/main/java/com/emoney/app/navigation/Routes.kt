@@ -5,4 +5,5 @@ object Routes {
     const val CATEGORIES = "categories"
     const val REPORTS = "reports"
     const val SECURITY = "security"
+    const val SYNC = "sync"
 }

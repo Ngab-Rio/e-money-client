@@ -25,7 +25,11 @@ class SupabaseAuthRepository @Inject constructor(@ApplicationContext context: Co
 
     override suspend fun signUp(email: String, password: String): Result<AuthSession?> = request(
         path = "/auth/v1/signup",
-        body = JSONObject().put("email", email).put("password", password),
+        body = JSONObject()
+            .put("email", email)
+            .put("password", password)
+            .put("redirect_to", AUTH_CONFIRM_URI)
+            .put("options", JSONObject().put("email_redirect_to", AUTH_CONFIRM_URI)),
     ).mapCatching { response ->
         if (!response.has("access_token")) null else response.toSession().also(::save)
     }
@@ -42,6 +46,19 @@ class SupabaseAuthRepository @Inject constructor(@ApplicationContext context: Co
     }
 
     override fun signOut() { preferences.edit().clear().apply() }
+
+    override suspend fun refreshSession(): Result<AuthSession> {
+        val refreshToken = preferences.getString(KEY_REFRESH_TOKEN, null)
+            ?: return Result.failure(IllegalStateException("No refresh token available"))
+        return request(
+            path = "/auth/v1/token?grant_type=refresh_token",
+            body = JSONObject().put("refresh_token", refreshToken),
+        ).mapCatching { response -> response.toSession().also(::save) }
+    }
+
+    override fun saveSession(session: AuthSession) {
+        save(session)
+    }
 
     override suspend fun updatePassword(accessToken: String, password: String): Result<AuthSession> = request(
         path = "/auth/v1/user",
@@ -69,7 +86,13 @@ class SupabaseAuthRepository @Inject constructor(@ApplicationContext context: Co
             val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
             val responseText = BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { it.readText() }
             val response = if (responseText.isBlank()) JSONObject() else JSONObject(responseText)
-            if (connection.responseCode !in 200..299) error(response.optString("msg", response.optString("message", "Authentication request failed")))
+            if (connection.responseCode !in 200..299) {
+                val errorMsg = response.optString("msg")
+                    .ifBlank { response.optString("error_description") }
+                    .ifBlank { response.optString("message") }
+                    .ifBlank { "Authentication request failed (${connection.responseCode})" }
+                error(errorMsg)
+            }
             response
         }
     }
@@ -82,7 +105,12 @@ class SupabaseAuthRepository @Inject constructor(@ApplicationContext context: Co
     )
 
     private fun save(session: AuthSession) {
-        preferences.edit().putString(KEY_ACCESS_TOKEN, session.accessToken).putString(KEY_REFRESH_TOKEN, session.refreshToken).putString(KEY_USER_ID, session.userId).putString(KEY_EMAIL, session.email).apply()
+        preferences.edit()
+            .putString(KEY_ACCESS_TOKEN, session.accessToken)
+            .putString(KEY_REFRESH_TOKEN, session.refreshToken)
+            .putString(KEY_USER_ID, session.userId)
+            .putString(KEY_EMAIL, session.email)
+            .apply()
     }
 
     private companion object {
@@ -92,5 +120,6 @@ class SupabaseAuthRepository @Inject constructor(@ApplicationContext context: Co
         const val KEY_USER_ID = "user_id"
         const val KEY_EMAIL = "email"
         const val AUTH_REDIRECT_URI = "emoney://auth/reset"
+        const val AUTH_CONFIRM_URI = "emoney://auth/confirm"
     }
 }

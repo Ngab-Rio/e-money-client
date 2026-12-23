@@ -155,4 +155,20 @@
     <string name="security_unlock_title">Unlock E-Money</string>
     <string name="security_unlock_pin">Enter PIN</string>
     <string name="security_unlock_button">Unlock</string>
+
+    <string name="more_sync">Synchronization</string>
+    <string name="more_sync_description">Data sync status and offline queue</string>
+    <string name="sync_title">Synchronization</string>
+    <string name="sync_status_title">Status</string>
+    <string name="sync_status_idle">Idle</string>
+    <string name="sync_status_syncing">Syncing…</string>
+    <string name="sync_status_success">All data synced</string>
+    <string name="sync_status_error">Sync issues detected</string>
+    <string name="sync_last_synced">Last synced: %s</string>
+    <string name="sync_never">Never</string>
+    <string name="sync_pending_count">%d changes waiting to upload</string>
+    <string name="sync_failed_count">%d failed changes</string>
+    <string name="sync_now_button">Sync Now</string>
+    <string name="sync_retry_button">Retry Failed Changes</string>
+    <string name="sync_up_to_date">All local data is aligned with server</string>
 </resources>

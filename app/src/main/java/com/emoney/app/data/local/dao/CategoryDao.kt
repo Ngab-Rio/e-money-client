@@ -23,4 +23,13 @@ interface CategoryDao {
 
     @Query("UPDATE categories SET is_archived = 1, updated_at = :updatedAt WHERE id = :id AND is_default = 0")
     suspend fun archive(id: String, updatedAt: Long)
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun getById(id: String): CategoryEntity?
+
+    @Query("SELECT * FROM categories WHERE is_default = 1 AND is_archived = 0 ORDER BY parent_id IS NOT NULL ASC, created_at ASC")
+    suspend fun getActiveDefaults(): List<CategoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(category: CategoryEntity)
 }

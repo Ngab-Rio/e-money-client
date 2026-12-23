@@ -155,4 +155,20 @@
     <string name="security_unlock_title">Buka E-Money</string>
     <string name="security_unlock_pin">Masukkan PIN</string>
     <string name="security_unlock_button">Buka</string>
+
+    <string name="more_sync">Sinkronisasi</string>
+    <string name="more_sync_description">Status sinkronisasi data dan antrean offline</string>
+    <string name="sync_title">Sinkronisasi</string>
+    <string name="sync_status_title">Status</string>
+    <string name="sync_status_idle">Siap</string>
+    <string name="sync_status_syncing">Sedang menyinkronkan…</string>
+    <string name="sync_status_success">Semua data tersinkron</string>
+    <string name="sync_status_error">Sinkronisasi bermasalah</string>
+    <string name="sync_last_synced">Terakhir disinkronkan: %s</string>
+    <string name="sync_never">Belum pernah</string>
+    <string name="sync_pending_count">%d perubahan menunggu terkirim</string>
+    <string name="sync_failed_count">%d perubahan gagal</string>
+    <string name="sync_now_button">Sinkronkan Sekarang</string>
+    <string name="sync_retry_button">Coba Lagi Perubahan Gagal</string>
+    <string name="sync_up_to_date">Semua data lokal telah selaras dengan server</string>
 </resources>
