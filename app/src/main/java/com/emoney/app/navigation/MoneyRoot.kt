@@ -30,6 +30,7 @@ import com.emoney.app.feature.wallets.WalletsScreen
 import com.emoney.app.feature.categories.CategoriesScreen
 import com.emoney.app.feature.reports.ReportsScreen
 import com.emoney.app.feature.security.SecurityScreen
+import com.emoney.app.feature.sync.SyncScreen
 
 @Composable
 fun MoneyRoot(resetUri: Uri? = null) {
@@ -43,9 +44,20 @@ fun MoneyRoot(resetUri: Uri? = null) {
                 parts[0] to (parts.getOrNull(1)?.let { java.net.URLDecoder.decode(it, "UTF-8") } ?: "")
             }
             val accessToken = fragmentParameters["access_token"] ?: uri.getQueryParameter("access_token")
+            val refreshToken = fragmentParameters["refresh_token"] ?: uri.getQueryParameter("refresh_token")
             val errorCode = fragmentParameters["error_code"] ?: uri.getQueryParameter("error_code")
-            if (errorCode == "otp_expired") authViewModel.startPasswordReset(token = null)
-            else authViewModel.startPasswordReset(token = accessToken)
+            val errorDescription = fragmentParameters["error_description"] ?: uri.getQueryParameter("error_description")
+
+            if (uri.path == "/confirm" || uri.path == "/callback") {
+                if (accessToken != null) {
+                    authViewModel.handleEmailConfirmation(accessToken, refreshToken)
+                } else if (errorCode != null) {
+                    authViewModel.handleAuthError(errorDescription ?: errorCode)
+                }
+            } else {
+                if (errorCode == "otp_expired") authViewModel.startPasswordReset(token = null)
+                else authViewModel.startPasswordReset(token = accessToken)
+            }
         }
     }
     if (authState.mode == com.emoney.app.feature.auth.AuthMode.RESET_COMPLETION) {
@@ -109,6 +121,7 @@ private fun AuthenticatedMoneyRoot(onSignOut: () -> Unit) {
                     onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
                     onOpenReports = { navController.navigate(Routes.REPORTS) },
                     onOpenSecurity = { navController.navigate(Routes.SECURITY) },
+                    onOpenSync = { navController.navigate(Routes.SYNC) },
                     onSignOut = onSignOut,
                 )
             }
@@ -123,6 +136,9 @@ private fun AuthenticatedMoneyRoot(onSignOut: () -> Unit) {
             }
             composable(Routes.SECURITY) {
                 SecurityScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.SYNC) {
+                SyncScreen(onBack = { navController.popBackStack() })
             }
         }
     }

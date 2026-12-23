@@ -2,6 +2,7 @@ package com.emoney.app.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.emoney.app.data.local.entity.WalletEntity
 import kotlinx.coroutines.flow.Flow
@@ -57,4 +58,10 @@ interface WalletDao {
 
     @Query("UPDATE wallets SET initial_balance = :initialBalance, updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL")
     suspend fun resetInitialBalance(id: String, initialBalance: Long, updatedAt: Long)
+
+    @Query("SELECT * FROM wallets WHERE id = :id")
+    suspend fun getById(id: String): WalletEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(wallet: WalletEntity)
 }

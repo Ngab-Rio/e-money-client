@@ -57,4 +57,14 @@ class AuthViewModel @Inject constructor(private val repository: AuthRepository) 
     fun startPasswordReset(token: String?) {
         _uiState.update { it.copy(mode = AuthMode.RESET_COMPLETION, recoveryToken = token, password = "", confirmPassword = "", email = "", emailError = false, passwordError = false, confirmPasswordError = false, message = if (token.isNullOrBlank()) "reset_invalid" else null) }
     }
+
+    fun handleEmailConfirmation(accessToken: String, refreshToken: String?) {
+        val session = AuthSession(accessToken, refreshToken, null, _uiState.value.email.ifBlank { null })
+        repository.saveSession(session)
+        _uiState.update { it.copy(session = session, message = null) }
+    }
+
+    fun handleAuthError(error: String) {
+        _uiState.update { it.copy(message = error) }
+    }
 }

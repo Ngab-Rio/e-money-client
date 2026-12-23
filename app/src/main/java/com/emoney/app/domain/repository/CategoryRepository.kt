@@ -9,4 +9,5 @@ interface CategoryRepository {
     suspend fun create(name: String, type: CategoryType, parentId: String?)
     suspend fun rename(id: String, name: String)
     suspend fun archive(id: String)
+    suspend fun ensureDefaults()
 }

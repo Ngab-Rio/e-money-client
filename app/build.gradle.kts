@@ -125,6 +125,8 @@ dependencies {
 
     implementation(libs.google.material)
     implementation(libs.androidx.biometric)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.hilt.work)
 
     testImplementation(libs.junit)
 

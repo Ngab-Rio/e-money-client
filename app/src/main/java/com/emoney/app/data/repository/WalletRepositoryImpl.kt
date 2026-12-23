@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 
 class WalletRepositoryImpl @Inject constructor(
     private val walletDao: WalletDao,
+    private val outbox: com.emoney.app.data.sync.OutboxWriter,
 ) : WalletRepository {
 
     override fun observeWallets(): Flow<List<Wallet>> =
@@ -20,29 +21,74 @@ class WalletRepositoryImpl @Inject constructor(
 
     override suspend fun createWallet(name: String, type: WalletType, initialBalance: Long) {
         val now = Instant.now().toEpochMilli()
-        walletDao.insert(
-            WalletEntity(
-                id = UUID.randomUUID().toString(),
-                name = name.trim(),
-                type = type.name.lowercase(),
-                currency = DEFAULT_CURRENCY,
-                initialBalance = initialBalance,
-                createdAt = now,
-                updatedAt = now,
-            ),
+        val id = UUID.randomUUID().toString()
+        val entity = WalletEntity(
+            id = id,
+            name = name.trim(),
+            type = type.name.lowercase(),
+            currency = DEFAULT_CURRENCY,
+            initialBalance = initialBalance,
+            createdAt = now,
+            updatedAt = now,
+        )
+        walletDao.insert(entity)
+        outbox.enqueue(
+            "wallets",
+            "upsert",
+            id,
+            org.json.JSONObject()
+                .put("id", id)
+                .put("name", entity.name)
+                .put("type", entity.type)
+                .put("currency", entity.currency)
+                .put("initial_balance", entity.initialBalance)
+                .put("is_archived", false)
+                .put("created_at", java.time.Instant.ofEpochMilli(now).toString())
+                .put("updated_at", java.time.Instant.ofEpochMilli(now).toString()),
         )
     }
 
     override suspend fun archiveWallet(id: String) {
-        walletDao.archive(id, Instant.now().toEpochMilli())
+        val now = Instant.now().toEpochMilli()
+        walletDao.archive(id, now)
+        outbox.enqueue(
+            "wallets",
+            "upsert",
+            id,
+            org.json.JSONObject()
+                .put("id", id)
+                .put("is_archived", true)
+                .put("updated_at", java.time.Instant.ofEpochMilli(now).toString()),
+        )
     }
 
     override suspend fun updateWallet(id: String, name: String, type: WalletType) {
-        walletDao.update(id, name.trim(), type.name.lowercase(), Instant.now().toEpochMilli())
+        val now = Instant.now().toEpochMilli()
+        walletDao.update(id, name.trim(), type.name.lowercase(), now)
+        outbox.enqueue(
+            "wallets",
+            "upsert",
+            id,
+            org.json.JSONObject()
+                .put("id", id)
+                .put("name", name.trim())
+                .put("type", type.name.lowercase())
+                .put("updated_at", java.time.Instant.ofEpochMilli(now).toString()),
+        )
     }
 
     override suspend fun resetInitialBalance(id: String, initialBalance: Long) {
-        walletDao.resetInitialBalance(id, initialBalance, Instant.now().toEpochMilli())
+        val now = Instant.now().toEpochMilli()
+        walletDao.resetInitialBalance(id, initialBalance, now)
+        outbox.enqueue(
+            "wallets",
+            "upsert",
+            id,
+            org.json.JSONObject()
+                .put("id", id)
+                .put("initial_balance", initialBalance)
+                .put("updated_at", java.time.Instant.ofEpochMilli(now).toString()),
+        )
     }
 
     private fun WalletEntity.toDomain(): Wallet = Wallet(

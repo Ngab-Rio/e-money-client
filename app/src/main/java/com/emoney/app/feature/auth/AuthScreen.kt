@@ -48,6 +48,15 @@ fun AuthScreen(modifier: Modifier = Modifier, viewModel: AuthViewModel = hiltVie
         if (!reset) TextButton(onClick = { viewModel.mode(AuthMode.RESET_PASSWORD) }) { Text(stringResource(R.string.auth_forgot_password)) }
         else TextButton(onClick = { viewModel.mode(AuthMode.SIGN_IN) }) { Text(stringResource(R.string.auth_back_to_sign_in)) }
         if (resetCompletion) TextButton(onClick = { viewModel.mode(AuthMode.SIGN_IN) }) { Text(stringResource(R.string.auth_back_to_sign_in)) }
-        state.message?.let { message -> Text(if (message == "check_email") stringResource(R.string.auth_check_email) else if (message == "reset_sent") stringResource(R.string.auth_reset_sent) else if (message == "reset_invalid") stringResource(R.string.auth_reset_invalid) else stringResource(R.string.auth_error), color = MaterialTheme.colorScheme.error) }
+        state.message?.let { message ->
+            val text = when (message) {
+                "check_email" -> stringResource(R.string.auth_check_email)
+                "reset_sent" -> stringResource(R.string.auth_reset_sent)
+                "reset_invalid" -> stringResource(R.string.auth_reset_invalid)
+                "auth_error" -> stringResource(R.string.auth_error)
+                else -> message
+            }
+            Text(text, color = MaterialTheme.colorScheme.error)
+        }
     }
 }
